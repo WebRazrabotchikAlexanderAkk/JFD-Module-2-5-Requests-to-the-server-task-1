@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TODOS_URL } from './constants';
+import { push, ref, set } from 'firebase/database';
+import { database } from '../firebase';
 
 export const usePostTodo = () => {
 	const [isCreating, setIsCreating] = useState(false);
@@ -7,20 +8,13 @@ export const usePostTodo = () => {
 	const postTodo = (todo) => {
 		setIsCreating(true);
 
-		return fetch(TODOS_URL, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(todo),
-		})
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error('Не удалось добавить дело');
-				}
+		const newTodoRef = push(ref(database, 'todos'));
 
-				return response.json();
-			})
+		return set(newTodoRef, todo)
+			.then(() => ({
+				id: newTodoRef.key,
+				...todo,
+			}))
 			.finally(() => setIsCreating(false));
 	};
 

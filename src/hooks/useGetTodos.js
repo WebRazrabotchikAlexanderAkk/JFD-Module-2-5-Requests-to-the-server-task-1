@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { TODOS_URL } from './constants';
+import { onValue, ref } from 'firebase/database';
+import { database } from '../firebase';
+
+const normalizeTodos = (todosFromFirebase) =>
+	todosFromFirebase
+		? Object.entries(todosFromFirebase).map(([id, todo]) => ({
+				id,
+				...todo,
+			}))
+		: [];
 
 export const useGetTodos = () => {
 	const [todos, setTodos] = useState([]);
@@ -7,36 +16,21 @@ export const useGetTodos = () => {
 	const [error, setError] = useState('');
 
 	useEffect(() => {
-		let shouldSetState = true;
+		const todosDbRef = ref(database, 'todos');
 
-		fetch(TODOS_URL)
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error('Не удалось загрузить список дел');
-				}
-
-				return response.json();
-			})
-			.then((loadedTodos) => {
-				if (shouldSetState) {
-					setTodos(loadedTodos);
-				}
-			})
-			.catch((loadedError) => {
-				if (shouldSetState) {
-					setError(loadedError.message);
-				}
-			})
-			.finally(() => {
-				if (shouldSetState) {
-					setIsLoading(false);
-				}
-			});
-
-		return () => {
-			shouldSetState = false;
-		};
+		return onValue(
+			todosDbRef,
+			(snapshot) => {
+				setTodos(normalizeTodos(snapshot.val()));
+				setError('');
+				setIsLoading(false);
+			},
+			() => {
+				setError('Не удалось загрузить список дел');
+				setIsLoading(false);
+			},
+		);
 	}, []);
 
-	return { todos, setTodos, isLoading, error };
+	return { todos, isLoading, error };
 };

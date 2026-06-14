@@ -24,7 +24,7 @@ const getVisibleTodos = (todos, searchPhrase, isAlphabetSortEnabled) => {
 };
 
 function App() {
-	const { todos, setTodos, isLoading, error } = useGetTodos();
+	const { todos, isLoading, error } = useGetTodos();
 	const { postTodo, isCreating } = usePostTodo();
 	const { putTodo, isUpdating } = usePutTodo();
 	const { deleteTodo, isDeleting } = useDeleteTodo();
@@ -57,8 +57,7 @@ function App() {
 		setActionError('');
 
 		postTodo({ title: trimmedTitle, completed: false })
-			.then((createdTodo) => {
-				setTodos((currentTodos) => [...currentTodos, createdTodo]);
+			.then(() => {
 				setNewTodoTitle('');
 			})
 			.catch((createError) => setActionError(createError.message));
@@ -75,12 +74,6 @@ function App() {
 		setEditingTodoTitle('');
 	};
 
-	const updateTodoInState = (updatedTodo) => {
-		setTodos((currentTodos) =>
-			currentTodos.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo)),
-		);
-	};
-
 	const handleSaveTodo = (todo) => {
 		const trimmedTitle = editingTodoTitle.trim();
 
@@ -91,8 +84,7 @@ function App() {
 		setActionError('');
 
 		putTodo({ ...todo, title: trimmedTitle })
-			.then((updatedTodo) => {
-				updateTodoInState(updatedTodo);
+			.then(() => {
 				handleCancelEdit();
 			})
 			.catch((updateError) => setActionError(updateError.message));
@@ -101,25 +93,21 @@ function App() {
 	const handleToggleTodo = (todo) => {
 		setActionError('');
 
-		putTodo({ ...todo, completed: !todo.completed })
-			.then(updateTodoInState)
-			.catch((updateError) => setActionError(updateError.message));
+		putTodo({ ...todo, completed: !todo.completed }).catch((updateError) =>
+			setActionError(updateError.message),
+		);
 	};
 
 	const handleDeleteTodo = (id) => {
 		setActionError('');
 
-		deleteTodo(id)
-			.then(() => {
-				setTodos((currentTodos) => currentTodos.filter((todo) => todo.id !== id));
-			})
-			.catch((deleteError) => setActionError(deleteError.message));
+		deleteTodo(id).catch((deleteError) => setActionError(deleteError.message));
 	};
 
 	return (
 		<main className="todo-page">
 			<section className="todo-panel">
-				<p className="todo-kicker">JSON Server</p>
+				<p className="todo-kicker">Firebase Realtime Database</p>
 				<h1>Todo List</h1>
 
 				<form className="todo-form" onSubmit={handleCreateTodo}>

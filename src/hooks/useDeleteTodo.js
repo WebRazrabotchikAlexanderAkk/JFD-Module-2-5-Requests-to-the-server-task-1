@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TODOS_URL } from './constants';
+import { ref, remove } from 'firebase/database';
+import { database } from '../firebase';
 
 export const useDeleteTodo = () => {
 	const [isDeleting, setIsDeleting] = useState(false);
@@ -7,15 +8,9 @@ export const useDeleteTodo = () => {
 	const deleteTodo = (id) => {
 		setIsDeleting(true);
 
-		return fetch(`${TODOS_URL}/${id}`, {
-			method: 'DELETE',
-		})
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error('Не удалось удалить дело');
-				}
-			})
-			.finally(() => setIsDeleting(false));
+		return remove(ref(database, `todos/${id}`)).finally(() =>
+			setIsDeleting(false),
+		);
 	};
 
 	return { deleteTodo, isDeleting };

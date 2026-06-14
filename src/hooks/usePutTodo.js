@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TODOS_URL } from './constants';
+import { ref, update } from 'firebase/database';
+import { database } from '../firebase';
 
 export const usePutTodo = () => {
 	const [isUpdating, setIsUpdating] = useState(false);
@@ -7,20 +8,10 @@ export const usePutTodo = () => {
 	const putTodo = (todo) => {
 		setIsUpdating(true);
 
-		return fetch(`${TODOS_URL}/${todo.id}`, {
-			method: 'PUT',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(todo),
-		})
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error('Не удалось обновить дело');
-				}
+		const { id, title, completed } = todo;
 
-				return response.json();
-			})
+		return update(ref(database, `todos/${id}`), { title, completed })
+			.then(() => todo)
 			.finally(() => setIsUpdating(false));
 	};
 
